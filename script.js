@@ -1,91 +1,43 @@
 (() => {
-  const canvas = document.getElementById('scene');
-  const ctx = canvas.getContext('2d', { alpha: false });
-  const seasonLabel = document.getElementById('seasonName');
-  const pauseBtn = document.getElementById('pauseBtn');
-  const soundBtn = document.getElementById('soundBtn');
-  const speedInput = document.getElementById('speed');
-  const speedValue = document.getElementById('speedValue');
-
-  const W = 480, H = 270;
-  const off = document.createElement('canvas');
-  off.width = W; off.height = H;
-  const g = off.getContext('2d');
-  let width = 0, height = 0, dpr = 1, last = 0, elapsed = 0;
-  let paused = false, speed = 1, audio = null, soundOn = false;
-  const duration = 36;
-  const rand = (a,b) => a + Math.random()*(b-a);
-  const mix = (a,b,t) => a.map((v,i)=>Math.round(v+(b[i]-v)*t));
-  const palettes = {
-    winter:{sky1:[91,91,153],sky2:[202,190,232],left:[151,91,105],right:[69,76,126],light:[194,160,188],dark:[66,69,112],ground:[220,222,239],grass:[179,190,218],water:[105,174,225],foam:[190,224,249],tree:[76,65,91],leaf:[202,192,229],sun:[239,222,244]},
-    spring:{sky1:[55,155,231],sky2:[173,224,250],left:[190,103,67],right:[72,79,139],light:[239,163,105],dark:[61,63,111],ground:[116,183,91],grass:[181,215,113],water:[57,157,225],foam:[192,238,255],tree:[93,58,48],leaf:[247,139,185],sun:[255,226,135]}
-  };
-  const particles = Array.from({length:170},()=>({x:rand(0,W),y:rand(0,H),v:rand(.25,1.2),d:rand(-.4,.4),s:Math.random()<.75?1:2,p:rand(0,6.28)}));
-  const px=(c,x,y,w,h)=>{g.fillStyle=`rgb(${c.join(',')})`;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));};
-  const poly=(c,pts)=>{g.fillStyle=`rgb(${c.join(',')})`;g.beginPath();g.moveTo(...pts[0]);pts.slice(1).forEach(p=>g.lineTo(...p));g.closePath();g.fill();};
-  const smooth=(a,b,x)=>{let t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
-  function resize(){dpr=Math.min(devicePixelRatio||1,2);width=innerWidth;height=innerHeight;canvas.width=Math.floor(width*dpr);canvas.height=Math.floor(height*dpr);ctx.imageSmoothingEnabled=true;}
-  addEventListener('resize',resize);resize();
-
-  function drawScene(t,s){
-    const a=palettes.winter,b=palettes.spring,p={};for(const k in a)p[k]=mix(a[k],b[k],s);
-    for(let y=0;y<H;y++){px(mix(p.sky1,p.sky2,y/H),0,y,W,1);}
-    // distant sun and soft block clouds
-    g.fillStyle=`rgb(${p.sun.join(',')})`;g.beginPath();g.arc(355,42,13,0,Math.PI*2);g.fill();
-    [[40,37,35],[255,28,42],[390,62,24]].forEach(([x,y,w])=>{px([235,238,249],x,y,w,4);px([235,238,249],x+8,y-4,w-16,4);});
-    // canyon walls
-    poly(p.left,[[0,38],[55,31],[91,55],[116,90],[135,134],[140,174],[0,178]]);
-    poly(p.light,[[0,69],[35,62],[57,87],[75,124],[0,137]]);
-    poly(p.right,[[480,32],[430,42],[396,72],[369,111],[350,160],[480,178]]);
-    poly(p.dark,[[480,66],[441,74],[412,109],[480,137]]);
-    px(p.dark,0,165,W,15);px(p.light,0,164,W,4);
-    px(p.dark,144,158,178,20);px(p.light,144,157,178,4);
-    // waterfall and animated vertical highlights
-    px(p.water,157,164,145,59);px(p.foam,162,164,5,59);px(p.water,178,164,7,59);
-    px(p.foam,194,164,4,59);px(p.foam,239,164,7,59);px(p.water,271,164,5,59);
-    for(let i=0;i<40;i++){let x=159+(i*37+Math.floor(t*(24+i%5)))%143,y=164+(i*19+Math.floor(t*(34+i%7)))%59;px(p.foam,x,y,1+(i%2),3+i%6);}
-    // pool, ripples
-    g.fillStyle=`rgb(${mix(p.water,[25,90,150],.25).join(',')})`;g.beginPath();g.ellipse(230,222,111,12,0,0,Math.PI*2);g.fill();
-    for(let i=0;i<8;i++){g.strokeStyle=`rgb(${p.foam.join(',')})`;g.lineWidth=1;g.beginPath();g.ellipse(230+Math.sin(t+i)*4,225+i%3,18+(i*17+Math.floor(t*2))%75,2+i%3,0,0,Math.PI);g.stroke();}
-    // foreground
-    px(p.ground,0,232,W,38);px(p.grass,0,231,W,3);
-    for(let i=0;i<150;i++){let x=(i*73)%W,y=235+(i*29)%34;px(mix(p.ground,p.grass,((i*17)%100)/180),x,y,1+(i%3),1);}
-    // tree and branches
-    px(p.tree,29,162,7,78);g.strokeStyle=`rgb(${p.tree.join(',')})`;g.lineWidth=4;g.beginPath();g.moveTo(33,185);g.lineTo(12,143);g.moveTo(34,178);g.lineTo(64,136);g.moveTo(34,159);g.lineTo(27,124);g.moveTo(53,150);g.lineTo(77,121);g.stroke();
-    if(s>.02){[[12,139,8],[27,124,9],[48,137,8],[66,127,7],[8,124,6],[39,145,7],[77,119,5]].forEach(([x,y,r],i)=>{let c=p.leaf;px(c,x-r,y-2,r*2,5);px(c,x-2,y-r,5,r*2);px(mix(c,[255,229,238],.55),x-1,y-1,3,3);});}
-    // bench
-    px([112,65,48],47,213,57,5);px([190,119,72],47,204,57,5);px([112,65,48],50,198,52,5);px([70,51,49],54,218,4,15);px([70,51,49],94,218,4,15);px([112,65,48],50,232,52,3);
-    // icicles
-    if(s<.99){[[142,10],[153,7],[306,12],[319,8],[335,10],[349,6]].forEach(([x,l])=>poly([205,225,249],[[x,168],[x+4,168],[x+2,168+l*(1-s)]]));}
-    // particles cross-fade between snow and petals
-    particles.forEach((q,i)=>{q.p+=.025;q.x+=q.d+(s>.5?.25:-.05);q.y+=q.v;if(q.y>H+4){q.y=-4;q.x=rand(0,W);}if(q.x>W+4)q.x=-4;
-      if(s<.8 && i<120){g.globalAlpha=(1-s/.8)*.95;px([247,249,255],q.x,q.y,q.s,q.s);}
-      if(s>.12 && i>=45){g.globalAlpha=Math.min(1,(s-.12)/.45);px([255,185,211],q.x+Math.sin(q.p)*2,q.y,3,2);px([255,224,235],q.x+1,q.y-1,1,4);}
-    });g.globalAlpha=1;
-    // waterfall spray
-    for(let i=0;i<25;i++){let x=230+Math.sin(t*2+i)*rand(7,23),y=220+(i*7+Math.floor(t*15))%12;px(mix([220,239,255],[255,231,242],s),x,y,1,1);}
-  }
-  function frame(now){
-    const dt=Math.min((now-last)/1000||0,0.05);last=now;if(!paused)elapsed+=dt*speed;
-    const phase=(elapsed%duration)/duration;const season=smooth(.12,.48,phase)*(1-smooth(.72,.98,phase));
-    seasonLabel.textContent=season>.5?'SPRING':'WINTER';
-    drawScene(elapsed,season);
-    ctx.fillStyle='#171d2b';ctx.fillRect(0,0,canvas.width,canvas.height);
-    const scale=Math.max(width/W,height/H),dw=W*scale,dh=H*scale;
-    ctx.drawImage(off,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-
-  pauseBtn.addEventListener('click',()=>{paused=!paused;pauseBtn.innerHTML=paused?'▶ <span>RESUME</span>':'Ⅱ <span>PAUSE</span>';pauseBtn.setAttribute('aria-label',paused?'Resume animation':'Pause animation');});
-  speedInput.addEventListener('input',()=>{speed=Number(speedInput.value);speedValue.textContent=speed.toFixed(1)+'×';});
-  soundBtn.addEventListener('click',()=>{
-    if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){soundBtn.innerHTML='♫ <span>UNAVAILABLE</span>';return;}audio=new AC();const master=audio.createGain();master.gain.value=.035;master.connect(audio.destination);
-      const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.22;
-      const source=audio.createBufferSource();source.buffer=buffer;source.loop=true;const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=420;const gain=audio.createGain();gain.gain.value=0;
-      source.connect(filter);filter.connect(gain);gain.connect(master);source.start();audio._gain=gain;
-    }
-    soundOn=!soundOn;if(audio.state==='suspended')audio.resume();audio._gain.gain.setTargetAtTime(soundOn ? 0.55 : 0,audio.currentTime,.3);
-    soundBtn.innerHTML=soundOn?'♫ <span>SOUND ON</span>':'♫ <span>SOUND OFF</span>';
-  });
+ const c=document.getElementById('scene'),x=c.getContext('2d'),tag=document.getElementById('seasonTag');
+ const W=360,H=500; let t=0,particles=[];
+ const seasons=[{name:'WINTER',sky:['#182b50','#8294b5'],cliff:'#806e72',tree:'#e9eff7',ground:'#dce5f0',water:'#b9d8ef',leaf:'#eef5ff'},{name:'SPRING',sky:['#7bb9df','#d9e7ec'],cliff:'#a9785c',tree:'#f2a6c9',ground:'#80b56f',water:'#a9e5ed',leaf:'#f7b7d5'},{name:'SUMMER',sky:['#55a6d5','#d9f0dc'],cliff:'#b7784c',tree:'#438b52',ground:'#6ca65e',water:'#a4e8f3',leaf:'#62a85e'},{name:'AUTUMN',sky:['#344c69','#e3a56f'],cliff:'#98644c',tree:'#d88945',ground:'#a77b4d',water:'#a8d9e8',leaf:'#e59a48'}];
+ function rect(a,b,w,h,col){x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))}
+ function line(points,col,width=1){x.strokeStyle=col;x.lineWidth=width;x.beginPath();points.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}
+ function rng(n){return (Math.sin(n*127.1+3.7)*43758.5453)%1}
+ function draw(){let phase=(t/950)%4,si=Math.floor(phase),s=seasons[si],night=(Math.floor(t/475)%2)===1;let sky=x.createLinearGradient(0,0,0,500);sky.addColorStop(0,night?'#111a36':s.sky[0]);sky.addColorStop(1,night?'#4a5675':s.sky[1]);x.fillStyle=sky;x.fillRect(0,0,W,H);
+ // stars / moon or sun
+ if(night){for(let i=0;i<36;i++){let a=(i*47)%W,b=(i*71)%210;rect(a,b,2,2,'#e9edff')}rect(270,48,30,30,'#f1edcf');rect(278,42,30,30,night?'#202c4a':'#f1edcf')}else{rect(270,42,28,28,'#fff0bd')}
+ // distant pine silhouettes
+ for(let i=0;i<12;i++){let a=i*33-8;rect(a,112,4,75,night?'#23364a':'#42634f');rect(a-8,125,20,5,night?'#23364a':'#42634f');rect(a-5,110,14,5,night?'#23364a':'#42634f')}
+ // canyon walls
+ rect(0,105,104,265,s.cliff);rect(256,105,104,265,night?'#343c59':s.cliff);
+ for(let i=0;i<24;i++){let y=115+i*10;line([[0,y],[18+(i%4)*9,y-3],[48,y+3],[83,y-2],[103,y+2]],i%2?'#503f49':'#c08a69',2);line([[258,y+2],[286,y-2],[320,y+3],[359,y-1]],i%2?'#4c4658':'#c18b69',2)}
+ // waterfall cliff lip and stream
+ rect(102,104,156,15,night?'#4a536b':'#b7c6be');
+ for(let j=0;j<7;j++){let xx=112+j*21+Math.sin(t/35+j)*3;rect(xx,117,12,235,j%2?'#b7dff0':'#d8eff7');rect(xx+4,117,3,235,night?'#7e9fca':'#ffffff')}
+ // water mist and pool
+ rect(78,345,205,18,night?'#899bb9':'#d8eef2');rect(91,360,178,24,s.water);for(let i=0;i<13;i++)rect(90+i*14,354+(i%3)*6,8,2,'#efffff');
+ // bank
+ rect(0,383,360,117,s.ground);rect(0,380,360,5,night?'#566a64':'#b5d18e');
+ // tree left with trunk and branches
+ rect(54,280,9,104,'#604333');line([[58,330],[35,294],[24,277]],'#604333',5);line([[59,320],[81,292],[91,276]],'#604333',4);line([[58,302],[48,274]],'#604333',3);
+ for(let i=0;i<38;i++){let a=22+(i*19%78),b=238+(i*31%78);rect(a,b,12+(i%3)*3,9+(i%2)*4,s.leaf);if(si===0){rect(a+3,b+3,5,3,'#ffffff')}}
+ // bench
+ rect(126,399,111,5,'#70482f');rect(132,409,100,5,'#895a39');rect(142,414,6,24,'#523c31');rect(216,414,6,24,'#523c31');rect(122,396,7,18,'#523c31');rect(235,396,7,18,'#523c31');
+ // elderly couple seated together (pixel sprites)
+ // grandpa: grey hair, coat, head, shoulders, legs
+ rect(159,372,13,15,'#d7b58e');rect(157,368,16,6,'#d8d7d0');rect(158,365,5,5,'#eeeeea');rect(169,378,3,3,'#51413c');rect(156,387,19,19,'#53677a');rect(153,392,5,12,'#53677a');rect(171,392,5,12,'#53677a');rect(158,405,7,12,'#4b4548');rect(168,405,7,12,'#4b4548');rect(157,417,10,3,'#292d39');rect(168,417,10,3,'#292d39');
+ // grandma leaning gently toward him
+ rect(181,372,13,15,'#e7bd9e');rect(179,368,16,6,'#eee2d4');rect(180,365,6,5,'#f4eee6');rect(190,378,3,3,'#51413c');rect(178,387,20,19,'#a65d79');rect(175,392,5,12,'#a65d79');rect(194,392,5,12,'#a65d79');rect(180,405,7,12,'#574653');rect(190,405,7,12,'#574653');rect(179,417,10,3,'#292d39');rect(190,417,10,3,'#292d39');
+ // little hands touching on bench
+ rect(174,394,8,4,'#e5bd9d');
+ // foreground flowers/snow
+ for(let i=0;i<28;i++){let a=(i*53+17)%360,b=432+(i*29%60);if(si===0){rect(a,b,2,3,'#f4f7ff')}else{rect(a,b,3,3,i%2?'#fff0d2':'#f3c2d8')}}
+ // seasonal drifting particles
+ if(t%3===0)particles.push({x:Math.random()*360,y:-5,v:0.8+Math.random()*1.1,dx:-.35+Math.random()*.7});particles=particles.filter(p=>p.y<505);particles.forEach(p=>{p.y+=p.v;p.x+=p.dx;rect(p.x,p.y,3,3,si===0?'#f4f7ff':si===1?'#ffd4e5':si===3?'#e9a35d':'#d7f3ff')});
+ tag.textContent=s.name+' · '+(night?'NIGHT':'DAY');t++;requestAnimationFrame(draw)}
+ draw();
+ const btn=document.getElementById('musicBtn'),player=document.getElementById('player');let loaded=false;
+ btn.addEventListener('click',()=>{if(!loaded){const f=document.createElement('iframe');f.title='I Love You 3000 by Stephanie Poetri';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.src='https://www.youtube-nocookie.com/embed/cPkE0IbDVs4?autoplay=1&playsinline=1';player.appendChild(f);player.hidden=false;loaded=true;btn.textContent='♫ Music player';}else{player.hidden=!player.hidden;btn.textContent=player.hidden?'♫ Show music player':'♫ Music player';}});
 })();
