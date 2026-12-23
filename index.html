@@ -1,37 +1,28 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#111522"><title>Across Every Season</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10182c">
+<title>i love u 3000 — Seasons in Motion</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="page">
-    <section class="art-wrap" aria-label="Pixel art waterfall through the seasons">
-      <canvas id="scene" width="360" height="500"></canvas>
-      <div class="message">i love u 3000</div>
-      <div class="season-tag" id="seasonTag">WINTER · NIGHT</div>
-    </section>
-    <section class="editor" aria-label="Animated source code panel">
-      <div class="editor-top"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="file-name">across_every_season.py</span><span class="run">● RUNNING</span></div>
-      <pre id="code"><span class="muted"># some things never change</span>
-<span class="purple">while</span> <span class="blue">time</span>:
-    seasons.rotate()
-    waterfall.keep_falling()
-    flowers.bloom(); snow.gently_fall()
-    <span class="purple">if</span> <span class="blue">years</span>.pass_by:
-        grandpa.sit_beside(grandma)
-        <span class="green"># still, together.</span>
-    <span class="purple">render</span>(our_little_world)</pre>
-      <div class="editor-status"><span>UTF-8</span><span>Python · Pixel world</span><span>30 FPS</span></div>
-    </section>
-    <section class="controls">
-      <button id="musicBtn" type="button">♫ Play I Love You 3000</button>
-      <span class="hint">Nhấn để phát nhạc · Có thể cần bật âm thanh</span>
-      <div id="player" class="player" hidden></div>
-    </section>
-    <footer>Some things change with every season. They stay.</footer>
-  </main>
-  <script src="script.js"></script>
-</body>
-</html>
+<main class="page">
+  <header class="topline"><span>WATERFALL</span><i>/</i><span>SEASONS IN MOTION</span></header>
+  <section class="scene" id="scene" aria-label="Thác nước pixel art và ông bà ngồi cạnh nhau qua bốn mùa">
+    <img class="art" src="assets/scene.png" alt="Thác nước giữa hẻm núi, cây hoa anh đào và hai ông bà ngồi cạnh nhau trên ghế gỗ; dòng chữ i love u 3000 và bảng code phía dưới">
+    <canvas id="particles" aria-hidden="true"></canvas>
+    <div class="season-label" id="seasonLabel">WINTER · NIGHT</div>
+  </section>
+  <nav class="controls">
+    <button id="pauseBtn" class="control">Ⅱ &nbsp; PAUSE</button>
+    <label class="speed">SPEED <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"><b id="speedValue">1.0×</b></label>
+    <span class="credit">MADE OF PIXELS & DAYS</span>
+  </nav>
+  <section class="music">
+    <div class="track"><span class="note">♫</span><div><strong>I Love You 3000</strong><small>Stephanie Poetri · Official YouTube video</small></div></div>
+    <p>Nhấn Play để phát nhạc. Trình duyệt có thể yêu cầu thao tác trực tiếp trước khi phát.</p>
+    <div class="player"><iframe title="Stephanie Poetri - I Love You 3000" src="https://www.youtube-nocookie.com/embed/cPkE0IbDVs4?playsinline=1&rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <a href="https://www.youtube.com/watch?v=cPkE0IbDVs4" target="_blank" rel="noopener">Mở video chính thức trên YouTube ↗</a>
+  </section>
+</main>
+<script src="script.js"></script>
+</body></html>

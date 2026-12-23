@@ -1,11 +1,10 @@
-# Across Every Season — GitHub Pages
+# Waterfall — Seasons in Motion
 
-This is a fresh recreation based on the supplied screen recording: a vertical pixel-art canyon waterfall, a tree and bench, day/night and four-season changes, plus the code panel below the scene. The only story additions are the elderly couple seated together and the message “i love u 3000”.
+A vertical pixel-art-inspired GitHub Pages page based on the user's supplied TikTok screen recording. It includes a waterfall canyon, blossom tree, elderly couple sitting together on a bench, “i love u 3000” message, code-console visual, drifting snow/petals, seasonal label cycle, pause/speed controls, and an embedded YouTube player for Stephanie Poetri's “I Love You 3000”.
 
-## Publish
-1. Download and unzip this folder.
-2. Replace the files in the root of your `waterfall` GitHub repository with `index.html`, `style.css`, `script.js` (and optionally this README).
-3. Commit the changes to `main`.
-4. GitHub Pages will redeploy the site.
+## Deploy to GitHub Pages
+1. Put `index.html`, `style.css`, `script.js` in the repository root.
+2. Upload the `assets` folder and its `scene.png` file.
+3. Commit the changes to `main` and wait for GitHub Pages to deploy.
 
-Music is embedded from Stephanie Poetri's official YouTube music video. Visitors must press the music button; playback may be restricted by browser settings, network access, or YouTube availability. The music is not copied into this repository.
+The artwork is a generated visual approximation, not a frame-by-frame copy of the TikTok video. The waterfall scene itself is an image; the snow/petal particles and season label animate. YouTube playback requires an internet connection and a user click, and can vary by region/browser.
