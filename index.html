@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111522"><title>Across Every Season</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <section class="art-wrap" aria-label="Pixel art waterfall through the seasons">
+      <canvas id="scene" width="360" height="500"></canvas>
+      <div class="message">i love u 3000</div>
+      <div class="season-tag" id="seasonTag">WINTER · NIGHT</div>
+    </section>
+    <section class="editor" aria-label="Animated source code panel">
+      <div class="editor-top"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="file-name">across_every_season.py</span><span class="run">● RUNNING</span></div>
+      <pre id="code"><span class="muted"># some things never change</span>
+<span class="purple">while</span> <span class="blue">time</span>:
+    seasons.rotate()
+    waterfall.keep_falling()
+    flowers.bloom(); snow.gently_fall()
+    <span class="purple">if</span> <span class="blue">years</span>.pass_by:
+        grandpa.sit_beside(grandma)
+        <span class="green"># still, together.</span>
+    <span class="purple">render</span>(our_little_world)</pre>
+      <div class="editor-status"><span>UTF-8</span><span>Python · Pixel world</span><span>30 FPS</span></div>
+    </section>
+    <section class="controls">
+      <button id="musicBtn" type="button">♫ Play I Love You 3000</button>
+      <span class="hint">Nhấn để phát nhạc · Có thể cần bật âm thanh</span>
+      <div id="player" class="player" hidden></div>
+    </section>
+    <footer>Some things change with every season. They stay.</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
