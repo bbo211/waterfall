@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171d2b">
+  <title>Waterfall — Seasons in Motion</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="scene-wrap">
+    <canvas id="scene" aria-label="Pixel-art waterfall changing from winter to spring"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Waterfall home">
+        <span class="brand-mark">✦</span>
+        <span>WATERFALL<span class="brand-sub"> / SEASONS IN MOTION</span></span>
+      </a>
+      <div class="season-pill"><span class="live-dot"></span><span id="seasonName">WINTER</span></div>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">A LITTLE WORLD, IN A LOOP</p>
+      <h1>Where seasons<br><em>flow quietly.</em></h1>
+      <p class="description">A quiet corner between winter and spring.<br>Stay a little. Watch the seasons change.</p>
+    </section>
+    <footer class="controls">
+      <div class="control-group">
+        <button id="pauseBtn" class="control-btn" type="button" aria-label="Pause animation">Ⅱ <span>PAUSE</span></button>
+        <button id="soundBtn" class="control-btn" type="button" aria-label="Toggle ambient sound">♫ <span>SOUND OFF</span></button>
+      </div>
+      <div class="control-group speed-control">
+        <label for="speed">SPEED</label>
+        <input id="speed" type="range" min="0.4" max="2" step="0.1" value="1">
+        <span id="speedValue">1.0×</span>
+      </div>
+      <div class="signature">MADE OF PIXELS &amp; DAYDREAMS</div>
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
